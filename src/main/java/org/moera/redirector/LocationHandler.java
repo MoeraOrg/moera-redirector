@@ -87,14 +87,24 @@ public class LocationHandler implements HttpHandler {
             return false;
         } else if (userAgent.contains("SemrushBot")) {
             return false;
+        } else if (userAgent.contains("MJ12bot")) {
+            return false;
+        } else if (userAgent.contains("Amazonbot")) {
+            return false;
+        } else if (userAgent.contains("OAI-SearchBot")) {
+            return false;
+        } else if (userAgent.contains("Applebot")) {
+            return false;
         } else if (userAgent.contains("Chrome")) {
             if (userAgent.contains("YaBrowser")) {
                 return true;
             } else if (userAgent.contains("Brave")) {
                 return true;
             } else if (userAgent.contains("Vivaldi")) {
-                return false;
+                return true;
             } else if (userAgent.contains("Edge")) {
+                return true;
+            } else if (userAgent.contains("OPR")) {
                 return true;
             } else {
                 return true;
@@ -104,7 +114,7 @@ public class LocationHandler implements HttpHandler {
         } else if (userAgent.contains("MSIE")) {
             return false;
         } else if (userAgent.contains("Dolphin")) {
-            return false;
+            return true;
         }
 
         return false;

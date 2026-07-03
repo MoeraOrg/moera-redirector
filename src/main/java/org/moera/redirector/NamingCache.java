@@ -18,6 +18,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+import org.moera.lib.jsonrpc.OkHttpJsonRpcFetcher;
 import org.moera.lib.naming.MoeraNaming;
 import org.moera.lib.naming.NodeName;
 import org.moera.lib.naming.types.RegisteredNameInfo;
@@ -130,7 +131,7 @@ public class NamingCache {
     private final Map<String, Record> cache = new HashMap<>();
 
     public NamingCache() {
-        namingService = new MoeraNaming(NAMING_SERVICE_URL);
+        namingService = new MoeraNaming(new OkHttpJsonRpcFetcher(NAMING_SERVICE_URL));
 
         Thread purgeThread = new Thread(this::purgeRunner);
         purgeThread.setDaemon(true);

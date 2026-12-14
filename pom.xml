@@ -15,29 +15,50 @@
         <maven.compiler.release>21</maven.compiler.release>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
+        <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
+        <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
+        <maven-install-plugin.version>3.2.0</maven-install-plugin.version>
+        <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+        <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+
+        <aircompressor.version>2.0.3</aircompressor.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
+        <commons-cli.version>1.11.0</commons-cli.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
+        <logback-classic.version>1.6.8</logback-classic.version>
+        <moeralib-jvm.version>0.19.2-SNAPSHOT</moeralib-jvm.version>
+        <moeralib.version>0.19.5-SNAPSHOT</moeralib.version>
+        <plexus-utils-3.version>3.6.4</plexus-utils-3.version>
+        <plexus-utils-4.version>4.0.3</plexus-utils-4.version>
+        <snappy.version>0.5</snappy.version>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
-            <version>1.5.32</version>
+            <version>${logback-classic.version}</version>
         </dependency>
         <dependency>
             <groupId>commons-cli</groupId>
             <artifactId>commons-cli</artifactId>
-            <version>1.6.0</version>
+            <version>${commons-cli.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.moera</groupId>
             <artifactId>moeralib</artifactId>
-            <version>0.19.5-SNAPSHOT</version>
+            <version>${moeralib.version}</version>
         </dependency>
         <dependency>
             <groupId>org.moera</groupId>
             <artifactId>moeralib-jvm</artifactId>
-            <version>0.19.2-SNAPSHOT</version>
+            <version>${moeralib-jvm.version}</version>
         </dependency>
     </dependencies>
 
@@ -45,8 +66,34 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <version>${maven-clean-plugin.version}</version>
+                <dependencies>
+                    <!-- CVE-2025-67030. Remove when the plugin uses plexus-utils 4.0.3 or later. -->
+                    <dependency>
+                        <groupId>org.codehaus.plexus</groupId>
+                        <artifactId>plexus-utils</artifactId>
+                        <version>${plexus-utils-4.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>${maven-resources-plugin.version}</version>
+                <dependencies>
+                    <!-- CVE-2025-67030. Remove when the plugin uses plexus-utils 3.6.1 or later. -->
+                    <dependency>
+                        <groupId>org.codehaus.plexus</groupId>
+                        <artifactId>plexus-utils</artifactId>
+                        <version>${plexus-utils-3.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.15.0</version>
+                <version>${maven-compiler-plugin.version}</version>
                 <configuration>
                     <parameters>true</parameters>
                     <proc>full</proc>
@@ -54,8 +101,40 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <dependencies>
+                    <!-- Maven 3.8 injects plexus-utils 1.1 when the plugin omits it (CVE-2025-67030). -->
+                    <dependency>
+                        <groupId>org.codehaus.plexus</groupId>
+                        <artifactId>plexus-utils</artifactId>
+                        <version>${plexus-utils-3.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>${maven-jar-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-assembly-plugin</artifactId>
-                <version>3.6.0</version>
+                <version>${maven-assembly-plugin.version}</version>
+                <dependencies>
+                    <!-- CVE-2025-67721. Remove when plexus-archiver no longer pulls in aircompressor 0.27. -->
+                    <dependency>
+                        <groupId>io.airlift</groupId>
+                        <artifactId>aircompressor</artifactId>
+                        <version>${aircompressor.version}</version>
+                    </dependency>
+                    <!-- CVE-2025-67030. Remove when the plugin uses plexus-utils 4.0.3 or later. -->
+                    <dependency>
+                        <groupId>org.codehaus.plexus</groupId>
+                        <artifactId>plexus-utils</artifactId>
+                        <version>${plexus-utils-4.version}</version>
+                    </dependency>
+                </dependencies>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -81,13 +160,41 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-install-plugin</artifactId>
+                <version>${maven-install-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-deploy-plugin</artifactId>
+                <version>${maven-deploy-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
-                <version>3.6.0</version>
+                <version>${maven-checkstyle-plugin.version}</version>
                 <dependencies>
                     <dependency>
                         <groupId>com.puppycrawl.tools</groupId>
                         <artifactId>checkstyle</artifactId>
-                        <version>12.3.1</version>
+                        <version>${checkstyle.version}</version>
+                    </dependency>
+                    <!-- CVE-2025-48924. Remove when the plugin uses commons-lang3 3.18.0 or later. -->
+                    <dependency>
+                        <groupId>org.apache.commons</groupId>
+                        <artifactId>commons-lang3</artifactId>
+                        <version>${commons-lang3.version}</version>
+                    </dependency>
+                    <!-- CVE-2025-67030. Remove when the plugin uses plexus-utils 4.0.3 or later. -->
+                    <dependency>
+                        <groupId>org.codehaus.plexus</groupId>
+                        <artifactId>plexus-utils</artifactId>
+                        <version>${plexus-utils-4.version}</version>
+                    </dependency>
+                    <!-- CVE-2024-36124. Remove when plexus-archiver no longer pulls in snappy 0.4. -->
+                    <dependency>
+                        <groupId>org.iq80.snappy</groupId>
+                        <artifactId>snappy</artifactId>
+                        <version>${snappy.version}</version>
                     </dependency>
                 </dependencies>
                 <executions>

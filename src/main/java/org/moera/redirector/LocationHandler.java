@@ -42,7 +42,7 @@ public class LocationHandler implements HttpHandler {
                     }
                     String client = getUserClient(httpExchange.getRequestHeaders().getFirst(Http.COOKIE));
                     client = client != null ? client : DEFAULT_CLIENT;
-                    target = new URI("https", client, uni.getLocation(), uni.getQuery(), uni.getFragment());
+                    target = new URI("https", client, uni.getLocation(), null, null);
                 } else {
                     if (uni.getNodeName() != null) {
                         NodeUrl root = uni.getAuthority() != null
@@ -56,11 +56,16 @@ public class LocationHandler implements HttpHandler {
                         httpExchange.sendResponseHeaders(Http.NOT_FOUND, 0);
                         return;
                     }
-                    target = new URI(
-                        uni.getScheme(), uni.getAuthority(), "/moera" + uni.getPath(), uni.getQuery(), uni.getFragment()
-                    );
+                    target = new URI(uni.getScheme(), uni.getAuthority(), "/moera" + uni.getPath(), null, null);
                 }
-                httpExchange.getResponseHeaders().add("Location", target.toASCIIString());
+                String location = target.toString();
+                if (uri.getRawQuery() != null) {
+                    location += "?" + uri.getRawQuery();
+                }
+                if (uri.getRawFragment() != null) {
+                    location += "#" + uri.getRawFragment();
+                }
+                httpExchange.getResponseHeaders().add("Location", new URI(location).toASCIIString());
                 httpExchange.sendResponseHeaders(Http.TEMPORARY_REDIRECT, 0);
             } catch (URISyntaxException e) {
                 httpExchange.sendResponseHeaders(Http.NOT_FOUND, 0);
